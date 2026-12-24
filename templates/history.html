@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block content %}
+<h3 class="page-title"><i class="bi bi-clock-history"></i> ประวัติการซ่อมบำรุงทั้งหมด</h3>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-8"><input class="form-control" name="q" value="{{ q }}" placeholder="ค้นหาจากรหัสหรือชื่อเครื่องจักร"></div>
+  <div class="col-md-4"><button class="btn btn-primary"><i class="bi bi-search"></i> ค้นหา</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('history') }}">ล้าง</a></div>
+</form>
+<div class="card border-0 shadow-sm"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+<thead><tr><th>วันที่แจ้ง</th><th>เครื่องจักร</th><th>ผู้แจ้ง</th><th>อาการ</th><th>ช่าง</th><th>วิธีแก้ไข</th><th>ซ่อมเสร็จ</th></tr></thead>
+{% for l in logs %}<tr><td class="text-nowrap">{{ l.reported_at }}</td>
+<td><a class="fw-semibold" href="{{ url_for('machine_detail', mid=l.machine_id) }}">{{ l.code }}</a><div class="small text-muted">{{ l.mname }}</div></td>
+<td>{{ l.reporter }}</td><td>{{ l.symptom }}</td><td>{{ l.tech or '-' }}</td><td>{{ l.solution or '-' }}</td><td class="text-nowrap">{{ l.repaired_at or '-' }}</td></tr>
+{% else %}<tr><td colspan="7" class="text-center text-muted py-4">ไม่พบประวัติการซ่อม</td></tr>{% endfor %}
+</table></div></div>{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}{% block content %}
+<p><a href="{{ url_for('machines') }}">← กลับไปรายการเครื่องจักร</a></p>
+<div class="card">
+<h2>{{ m.code }} — {{ m.name }}</h2>
+<p>สถานที่: {{ m.location or '-' }} · สถานะ: <span class="badge {{ m.status }}">{{ STATUS[m.status] }}</span></p>
+</div>
+
+{% if m.status == 'normal' %}
+<div class="card"><h3>แจ้งซ่อม</h3>
+<form method="post" enctype="multipart/form-data" action="{{ url_for('report', mid=m.id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>อาการที่พบ</label><textarea name="symptom" rows="3" maxlength="2000" required></textarea>
+<label>แนบรูปภาพ</label><input type="file" name="image" accept=".jpg,.jpeg,.png,.gif,.webp">
+<label>หรือ URL รูปภาพ</label><input type="url" name="image_url" placeholder="https://example.com/image.jpg">
+<br><br><button>ส่งแจ้งซ่อม</button></form></div>
+{% elif session.user.role == 'technician' and m.status == 'broken' %}
+<div class="card"><h3>รับงานซ่อม</h3>
+<form method="post" action="{{ url_for('accept', mid=m.id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>รับงานนี้</button></form></div>
+{% elif session.user.role == 'technician' and m.status == 'repairing' %}
+<div class="card"><h3>บันทึกการซ่อมเสร็จ</h3>
+<form method="post" action="{{ url_for('finish', mid=m.id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>วิธีแก้ไข</label><textarea name="solution" rows="3" maxlength="2000" required></textarea>
+<label>วันที่ซ่อมเสร็จ</label><input type="date" name="repaired_at" value="{{ today }}" required>
+<br><br><button>ปิดงานซ่อม</button></form></div>
+{% endif %}
+
+<div class="card"><h3>ประวัติการซ่อม</h3>
+{% for log in logs %}
+<article class="maintenance-log">
+<p><b>{{ log.reported_at }}</b> · แจ้งโดย {{ log.reporter }} · สถานะ: {{ {'open': 'รอรับงาน', 'in_progress': 'กำลังซ่อม', 'done': 'เสร็จแล้ว'}[log.status] }}</p>
+<p><b>อาการ:</b> {{ log.symptom }}</p>
+{% if log.image_path %}
+{% if log.image_path.startswith('http://') or log.image_path.startswith('https://') %}
+<img class="thumb" src="{{ log.image_path }}" alt="รูปประกอบการแจ้งซ่อม">
+{% else %}
+<img class="thumb" src="{{ url_for('static', filename=log.image_path) }}" alt="รูปประกอบการแจ้งซ่อม">
+{% endif %}
+{% endif %}
+{% if log.technician_id %}<p><b>ช่าง:</b> {{ log.tech or '-' }}</p>{% endif %}
+{% if log.solution %}<p><b>วิธีแก้ไข:</b> {{ log.solution }}</p>{% endif %}
+{% if log.repaired_at %}<p><b>วันที่ซ่อมเสร็จ:</b> {{ log.repaired_at }}</p>{% endif %}
+</article>
+{% else %}
+<p>ยังไม่มีประวัติการซ่อม</p>
+{% endfor %}
+</div>
+{% endblock %}

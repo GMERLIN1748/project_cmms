@@ -1,0 +1,50 @@
+{% extends "base.html" %}{% block content %}
+<h3 class="page-title"><i class="bi bi-speedometer2"></i> ภาพรวมเครื่องจักร</h3>
+<form method="get" class="search-box mb-4">
+  <div class="input-group input-group-lg">
+    <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+    <input class="form-control" name="q" value="{{ q }}" placeholder="ค้นหาเครื่องจักรจากรหัสหรือชื่อ เช่น M-001 หรือ เครื่องกลึง" autofocus>
+    <button class="btn btn-primary px-4">ค้นหา</button>
+    {% if q %}<a class="btn btn-outline-secondary" href="{{ url_for('dashboard') }}">ล้าง</a>{% endif %}
+  </div>
+</form>
+{% if results is not none %}
+<div class="card border-0 shadow-sm mb-4"><div class="card-header bg-white fw-semibold">ผลการค้นหา "{{ q }}" ({{ results|length }} รายการ)</div>
+<div class="table-responsive"><table class="table table-hover align-middle mb-0">
+<thead><tr><th>รหัส</th><th>ชื่อ</th><th>สถานที่</th><th>สถานะ</th><th></th></tr></thead>
+{% for m in results %}<tr><td class="fw-semibold">{{ m.code }}</td><td>{{ m.name }}</td><td>{{ m.location }}</td>
+<td><span class="badge st {{ m.status }}">{{ STATUS[m.status] }}</span></td>
+<td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('machine_detail', mid=m.id) }}">รายละเอียด / ประวัติ</a></td></tr>
+{% else %}<tr><td colspan="5" class="text-center text-muted py-4">ไม่พบเครื่องจักรที่ตรงกับคำค้นหา</td></tr>{% endfor %}
+</table></div></div>
+{% endif %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="stat-card total"><i class="bi bi-cpu"></i><div><span>{{ c.total }}</span>เครื่องจักรทั้งหมด</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat-card normal"><i class="bi bi-check-circle"></i><div><span>{{ c.normal }}</span>ปกติ</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat-card broken"><i class="bi bi-exclamation-triangle"></i><div><span>{{ c.broken }}</span>ชำรุด</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat-card repairing"><i class="bi bi-wrench-adjustable"></i><div><span>{{ c.repairing }}</span>กำลังซ่อม</div></div></div>
+</div>
+<div class="card border-0 shadow-sm"><div class="card-header bg-white fw-semibold">เครื่องที่ต้องติดตาม</div>
+<div class="table-responsive"><table class="table table-hover align-middle mb-0">
+<thead><tr><th>รหัส</th><th>ชื่อ</th><th>สถานที่</th><th>สถานะ</th></tr></thead>
+{% for m in problems %}<tr><td><a href="{{ url_for('machine_detail', mid=m.id) }}" class="fw-semibold">{{ m.code }}</a></td><td>{{ m.name }}</td><td>{{ m.location }}</td>
+<td><span class="badge st {{ m.status }}">{{ STATUS[m.status] }}</span></td></tr>
+{% else %}<tr><td colspan="4" class="text-center text-muted py-4"><i class="bi bi-emoji-smile"></i> ไม่มีเครื่องที่ผิดปกติ</td></tr>{% endfor %}
+</table></div></div>
+<div class="card border-0 shadow-sm mt-4">
+  <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+    <span>ประวัติการซ่อมล่าสุด</span>
+    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('history') }}">ดูประวัติทั้งหมด</a>
+  </div>
+  <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+    <thead><tr><th>วันที่แจ้ง</th><th>เครื่องจักร</th><th>อาการ</th><th>สถานะ</th></tr></thead>
+    {% for log in recent_logs %}
+    <tr>
+      <td class="text-nowrap">{{ log.reported_at }}</td>
+      <td><a class="fw-semibold" href="{{ url_for('machine_detail', mid=log.machine_id) }}">{{ log.code }}</a><div class="small text-muted">{{ log.name }}</div></td>
+      <td>{{ log.symptom }}</td>
+      <td>{{ {'open': 'รอรับงาน', 'in_progress': 'กำลังซ่อม', 'done': 'เสร็จแล้ว'}[log.status] }}</td>
+    </tr>
+    {% else %}<tr><td colspan="4" class="text-center text-muted py-4">ยังไม่มีประวัติการซ่อม</td></tr>{% endfor %}
+  </table></div>
+</div>{% endblock %}

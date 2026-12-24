@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block content %}
+<h3 class="page-title"><i class="bi bi-pencil-square"></i> {{ 'แก้ไข' if m and m.id else 'เพิ่ม' }}เครื่องจักร</h3>
+<div class="card border-0 shadow-sm form-card"><div class="card-body p-4">
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="mb-3"><label class="form-label fw-semibold">รหัสเครื่อง</label><input class="form-control" name="code" value="{{ m.code if m else '' }}" required></div>
+  <div class="mb-3"><label class="form-label fw-semibold">ชื่อเครื่อง</label><input class="form-control" name="name" value="{{ m.name if m else '' }}" required></div>
+  <div class="mb-4"><label class="form-label fw-semibold">สถานที่</label><input class="form-control" name="location" value="{{ m.location if m else '' }}"></div>
+  <button class="btn btn-primary"><i class="bi bi-check-lg"></i> บันทึก</button>
+  <a class="btn btn-outline-secondary" href="{{ url_for('machines') }}">ยกเลิก</a>
+</form></div></div>{% endblock %}
